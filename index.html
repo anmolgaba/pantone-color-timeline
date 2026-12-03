@@ -46,6 +46,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid #428edf; out
 .play[aria-pressed="true"] .i-pause { display: block; }
 main { flex: 1; display: grid; place-items: center; padding: 0 24px max(48px, env(safe-area-inset-bottom)); }
 .experience { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.info { width: 100%; display: flex; flex-direction: column; align-items: center; }
 
 /* ---------- stage: card standing on an invisible floor ---------- */
 .stage { position: relative; width: var(--w); aspect-ratio: 1200 / 1591; margin-bottom: clamp(36px, 6svh, 56px); opacity: 0; transition: opacity .3s ease-out; }
@@ -146,6 +147,15 @@ main { flex: 1; display: grid; place-items: center; padding: 0 24px max(48px, en
   .play { width: 44px; height: 44px; }
   .timeline { width: min(340px, 100%); }
 }
+/* phone landscape: too short to stack, so the card stands beside its caption and timeline */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --w: clamp(120px, calc((100svh - 56px) * .754), 300px); }
+  .topbar { position: absolute; top: 0; right: 0; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 0; }
+  main { min-height: 100svh; padding: 28px max(24px, env(safe-area-inset-right)) 28px max(24px, env(safe-area-inset-left)); }
+  .experience { flex-direction: row; justify-content: center; gap: clamp(32px, 6vw, 72px); }
+  .stage { flex: none; margin-bottom: 0; }
+  .info { width: min(340px, 45vw); }
+}
 </style>
 </head>
 <body>
@@ -166,6 +176,7 @@ main { flex: 1; display: grid; place-items: center; padding: 0 24px max(48px, en
           <div class="card-3d" id="card3d"><i class="edge l"></i><i class="edge r"></i></div>
         </div></div>
       </div>
+      <div class="info">
       <div class="caption" aria-hidden="true"><p class="cap-year" id="capYear"></p><p class="cap-name" id="capName"></p></div>
       <div class="timeline">
         <div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="Color of the Year timeline"
@@ -174,6 +185,7 @@ main { flex: 1; display: grid; place-items: center; padding: 0 24px max(48px, en
           <div class="playhead" id="playhead" aria-hidden="true"></div>
         </div>
         <div class="ends"><button class="end" id="endA" type="button" aria-pressed="false">2000</button><button class="end" id="endB" type="button" aria-pressed="false">2027</button></div>
+      </div>
       </div>
     </div>
   </main>
