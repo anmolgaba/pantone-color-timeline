@@ -37,7 +37,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid #428edf; out
 
 .app { min-height: 100svh; display: flex; flex-direction: column; }
 .topbar { display: flex; justify-content: flex-end; padding: max(24px, env(safe-area-inset-top)) 32px 8px; }
-.play { width: 40px; height: 40px; padding: 0; border: 0; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.play { width: 36px; height: 36px; padding: 0; border: 1px solid #e9e9eb; border-radius: 50%; background: #fff; display: grid; place-items: center; }
 .play { transition: scale .15s ease-out, background-color .15s ease-out; }
 .play:active { scale: .96; }
 @media (hover: hover) and (pointer: fine) { .play:hover { background: #f7f7f8; } }
@@ -166,7 +166,7 @@ main { flex: 1; display: grid; place-items: center; padding: 0 24px max(48px, en
 <div class="app" id="app">
   <header class="topbar">
     <h1 class="sr-only">Pantone Color of the Year, 2000 to 2027</h1>
-    <button class="play" id="play" type="button" aria-pressed="false" aria-label="Play through the timeline from 2000 to 2027">
+    <button class="play" id="play" type="button" aria-pressed="false" aria-label="Play through the timeline from 2000 to 2027" title="Play / pause timeline">
       <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8a.5.5 0 0 1 .8-.4l6 4.1a.6.6 0 0 1 0 1l-6 4.1a.5.5 0 0 1-.8-.4Z"/></svg>
       <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.7" y="2" width="2.2" height="8" rx=".6"/><rect x="7.1" y="2" width="2.2" height="8" rx=".6"/></svg>
     </button>

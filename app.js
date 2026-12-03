@@ -394,7 +394,7 @@ function frame(now) {
   const cardDrag = drag && drag.el === card;
   const resting = position === target && velocity === 0 && rot === rotTo && rotV === 0;
   if (playing && resting) {
-    if (!holdUntil) holdUntil = now + 700;
+    if (!holdUntil) holdUntil = now + (target === 0 || target === LAST ? 1000 : 700);
     else if (now >= holdUntil) {
       if (target + direction > LAST || target + direction < 0) direction = -direction;
       holdUntil = 0;
@@ -531,7 +531,13 @@ function setPlaying(on) {
   holdUntil = 0;
   playBtn.setAttribute('aria-pressed', String(on));
   playBtn.setAttribute('aria-label', on ? 'Pause the timeline' : 'Play through the timeline from 2000 to 2027');
-  if (on) { cancelWheel(); target = Math.round(target); requestFrame(); }
+  if (on) {
+    cancelWheel();
+    target = Math.round(target);
+    direction = target >= LAST ? -1 : 1;  // from the newest year, play back through time
+    holdUntil = performance.now() + 375;
+    requestFrame();
+  }
 }
 playBtn.addEventListener('click', () => setPlaying(!playing));
 function cancelWheel() { clearTimeout(wheelTimer); wheelTimer = 0; wheelStart = null; }
