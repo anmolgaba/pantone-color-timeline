@@ -59,7 +59,11 @@ main { flex: 1; display: grid; place-items: center; padding: 0 24px max(48px, en
 .card-3d { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 100%; will-change: transform; }
 
 /* the floor: a real plane through the card's bottom edge, so shadows share the card's perspective.
-   floor-local x = screen right, y = toward the viewer */
+   floor-local x = screen right, y = toward the viewer.
+   It lives in its own .world, painted before the card's: the two planes intersect along the bottom
+   edge, and Safari depth-sorts whole layers instead of splitting them, so in one shared scene it
+   would sometimes draw the shadow behind the card over the card's foot. Seen from above, nothing
+   on the floor ever needs to cover the card, so "floor first" is always right. */
 .floor { position: absolute; left: 0; right: 0; top: 100%; height: 0; transform-origin: 50% 0; transform: translateY(.5px) rotateX(90deg); pointer-events: none; }
 .floor i { position: absolute; display: block; }
 /* footprint: turns with the card. even along the whole edge, so no corner reads as lifted */
@@ -171,8 +175,9 @@ main { flex: 1; display: grid; place-items: center; padding: 0 24px max(48px, en
     <div class="experience">
       <noscript><p class="noscript">This timeline needs JavaScript to show the swatch cards.</p></noscript>
       <div class="stage">
-        <div class="card" id="card" role="img"><div class="world">
-          <div class="floor" aria-hidden="true"><i class="cast" id="cast"></i><i class="footprint" id="footprint"><i class="ao"></i><i class="contact"></i></i></div>
+        <div class="card" id="card" role="img"><div class="world" aria-hidden="true">
+          <div class="floor"><i class="cast" id="cast"></i><i class="footprint" id="footprint"><i class="ao"></i><i class="contact"></i></i></div>
+        </div><div class="world">
           <div class="card-3d" id="card3d"><i class="edge l"></i><i class="edge r"></i></div>
         </div></div>
       </div>
