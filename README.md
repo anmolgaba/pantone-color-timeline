@@ -15,7 +15,6 @@ Every Pantone Color of the Year from 2000 to 2027, shown as a cotton swatch card
 - Drag the card or the timeline to move between years
 - Arrow keys step one year at a time
 - Play runs through every year
-- Link to a year with its hash, like [`#2023`](https://pantone-color-timeline.vercel.app/#2023)
 
 ## Run locally
 

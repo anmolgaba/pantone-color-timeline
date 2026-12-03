@@ -521,7 +521,6 @@ function settle() {
   if (playing || target !== Math.round(target)) return;
   const d = DATA[target];
   live.textContent = label(d);
-  try { history.replaceState(null, '', '#' + d.year); } catch (_) {}
 }
 
 /** @param {boolean} on */
@@ -669,14 +668,10 @@ const resizeObserver = new ResizeObserver(resize);
 resizeObserver.observe(ruler);
 resizeObserver.observe(card);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { setPlaying(false); lastTime = 0; } });
-addEventListener('hashchange', () => {
-  const i = DATA.findIndex(d => '#' + d.year === location.hash);
-  if (i >= 0 && i !== Math.round(target)) goTo(i);
-});
 
-/* boot: open on the linked year, otherwise on the newest color */
-const linked = DATA.findIndex(d => '#' + d.year === location.hash);
-position = target = linked >= 0 ? linked : LAST;
+/* boot: open on the newest color, dropping any old #year from the URL */
+if (location.hash) try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+position = target = LAST;
 paintFace(front, target);
 cardIdx = target;
 resize();
