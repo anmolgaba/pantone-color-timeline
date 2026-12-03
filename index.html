@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Colors, in time.</title>
+<meta name="description" content="Every Pantone Color of the Year from 2000 to 2027 as cotton swatch cards. Not affiliated with Pantone.">
+<meta name="theme-color" content="#ffffff">
+<style>
+:root {
+  --ink: #242426; --muted: #8a8a90; --tick: #c9c9ce; --tick-major: #8f8f96;
+  --paper: #fcfcfa; --print: #2d2d2d; --print-2: #5d5d5b;
+  --w: clamp(150px, min(68vw, calc((100svh - 330px) * .754)), 300px);
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink); background: #fff; min-height: 100svh;
+  -webkit-font-smoothing: antialiased; overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid #428edf; outline-offset: 5px; }
+[data-pointer-focus]:focus-visible { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.app { min-height: 100svh; display: flex; flex-direction: column; }
+.topbar { display: flex; justify-content: flex-end; padding: max(24px, env(safe-area-inset-top)) 32px 8px; }
+.play { width: 36px; height: 36px; padding: 0; border: 1px solid #e9e9eb; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.play:hover { background: #f7f7f8; }
+.play svg { width: 11px; height: 11px; fill: #6b6b72; }
+.play .i-pause, .play[aria-pressed="true"] .i-play { display: none; }
+.play[aria-pressed="true"] .i-pause { display: block; }
+main { flex: 1; display: grid; place-items: center; padding: 0 24px max(48px, env(safe-area-inset-bottom)); }
+.experience { width: 100%; display: flex; flex-direction: column; align-items: center; }
+
+/* ---------- stage: card standing on an invisible floor ---------- */
+.stage { position: relative; width: var(--w); aspect-ratio: 1200 / 1591; margin-bottom: clamp(36px, 6svh, 56px); opacity: 0; transition: opacity .5s ease-out; }
+.ready .stage { opacity: 1; }
+.pool { position: absolute; left: 51%; top: 100%; pointer-events: none; will-change: transform, opacity; }
+.pool.amb { width: 130%; height: 44px; margin: -24px 0 0 -65%; background: radial-gradient(closest-side, rgb(0 0 0 / .07), transparent); }
+.pool.con { width: 92%; height: 14px; margin: -8px 0 0 -46%; background: radial-gradient(closest-side, rgb(0 0 0 / .24), rgb(0 0 0 / .1) 55%, transparent); }
+.card { position: absolute; inset: 0; perspective: calc(var(--w) * 5); perspective-origin: 50% 20%; font-size: calc(var(--w) / 30); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.card.dragging { cursor: grabbing; }
+.card-3d { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 100%; will-change: transform; }
+
+/* card stock edges, lit from the upper left */
+.edge { position: absolute; top: 0; bottom: 0; width: var(--t, 2px); left: calc(var(--t, 2px) / -2); transform: rotateY(90deg); background: linear-gradient(#e6e5e0, #d6d5cf); }
+.edge.r { left: calc(100% - var(--t, 2px) / 2); background: linear-gradient(#cfcec8, #bdbcb6); }
+
+/* die-cut outline: the face shows a hairline of cut-edge tone around the paper,
+   both following the same slightly irregular polygon */
+.face {
+  position: absolute; inset: 0; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  background: #e6e5e0; clip-path: var(--cut);
+  transform: translateZ(calc(var(--t, 2px) / 2));
+  will-change: transform;
+}
+.stock { position: absolute; inset: 0; clip-path: var(--cut-in); background: linear-gradient(135deg, rgb(255 255 255 / .5), rgb(0 0 0 / .03)), var(--grain, none) 0 0 / 14em 14em, var(--paper); }
+.face.back { transform: rotateY(180deg) translateZ(calc(var(--t, 2px) / 2)); }
+
+/* fabric, tucked under the flap; fake raised edge instead of a filter */
+.swatch { position: absolute; top: 20%; left: 4.5%; right: 4.5%; bottom: 4%; }
+.swatch > i { position: absolute; inset: 0; }
+.lip { background: rgb(0 0 0 / .26); transform: translate(.035em, .07em); clip-path: var(--pink-a); }
+.lip.b { clip-path: var(--pink-b); background: rgb(0 0 0 / .3); transform: translate(-.06em, .03em); }
+.fabric { clip-path: var(--pink-a); background: var(--c); }
+.fabric.b { clip-path: var(--pink-b); }
+.fabric::before, .fabric::after { content: ""; position: absolute; inset: 0; background-position: var(--ox) var(--oy); background-size: 20em 20em; }
+.fabric::before { background-image: var(--weave-d, none); opacity: var(--td); }
+.fabric::after { background-image: var(--weave-l, none); opacity: var(--tl); }
+
+/* the folded-down top flap */
+.flap {
+  position: absolute; left: 0; right: 0; top: 0; height: 26.74%;
+  background: linear-gradient(rgb(255 255 255 / .7), rgb(255 255 255 / 0) 40%, rgb(0 0 0 / .012)), var(--grain, none) 3em 5em / 14em 14em, #fdfdfb;
+  box-shadow: inset 0 1px 0 #fff, inset 0 2px 0 rgb(0 0 0 / .045);
+  clip-path: var(--flap-cut);
+}
+.flap-sh { position: absolute; left: 0; right: 0; top: calc(26.74% - 1px); height: calc(.55em + 1px); background: linear-gradient(rgb(0 0 0 / .17), rgb(0 0 0 / .05) 45%, rgb(0 0 0 / 0)); }
+/* equal gap above and below the text: 2.4em (card units) each side */
+.print { position: absolute; top: calc(2.4em / 1.42); left: 0; right: 0; font-size: 1.42em; line-height: 1.37; color: var(--print); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.col { position: absolute; top: 0; left: 6.2%; display: flex; flex-direction: column; white-space: nowrap; }
+.col + .col { left: 53%; }
+.brand, .code { font-weight: 700; }
+.brand sup { font-size: .5em; position: relative; top: -.15em; vertical-align: top; font-weight: 500; margin-left: .06em; }
+.name { color: var(--print-2); }
+.shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; will-change: opacity; }
+
+/* ---------- caption + ruler (after the video reference) ---------- */
+.caption { text-align: center; margin-bottom: 28px; min-height: 40px; }
+.cap-year { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.cap-name { margin-top: 3px; font-size: 13px; color: var(--muted); }
+.timeline { width: min(420px, 100%); }
+.ruler { position: relative; height: 48px; touch-action: pan-y; cursor: grab; border-radius: 10px; user-select: none; -webkit-user-select: none; }
+.ruler.dragging { cursor: grabbing; }
+.tick { position: absolute; left: 0; bottom: 6px; width: 1.5px; height: 36px; background: var(--tick); border-radius: 1px; transform-origin: bottom center; will-change: transform, opacity; }
+.tick.major { background: var(--tick-major); }
+.playhead { position: absolute; left: 0; bottom: 6px; width: 2px; height: 40px; background: var(--ink); border-radius: 1px; pointer-events: none; will-change: transform; }
+.ends { display: flex; justify-content: space-between; margin-top: 4px; }
+.end { border: 0; background: none; padding: 6px 4px; margin: 0 -4px; border-radius: 5px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.end:hover { color: var(--ink); }
+.end[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
+@media (max-width: 640px) {
+  .topbar { padding: max(20px, env(safe-area-inset-top)) 20px 8px; }
+  .play { width: 44px; height: 44px; }
+  .timeline { width: min(340px, 100%); }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <h1 class="sr-only">Pantone Color of the Year, 2000 to 2027</h1>
+    <button class="play" id="play" type="button" aria-pressed="false" aria-label="Play through the timeline from 2000 to 2027">
+      <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8a.5.5 0 0 1 .8-.4l6 4.1a.6.6 0 0 1 0 1l-6 4.1a.5.5 0 0 1-.8-.4Z"/></svg>
+      <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.7" y="2" width="2.2" height="8" rx=".6"/><rect x="7.1" y="2" width="2.2" height="8" rx=".6"/></svg>
+    </button>
+  </header>
+  <main>
+    <div class="experience">
+      <div class="stage">
+        <i class="pool amb" id="poolAmb"></i><i class="pool con" id="poolCon"></i>
+        <div class="card" id="card" role="img"><div class="card-3d" id="card3d"><i class="edge l"></i><i class="edge r"></i></div></div>
+      </div>
+      <div class="caption" aria-hidden="true"><p class="cap-year" id="capYear"></p><p class="cap-name" id="capName"></p></div>
+      <div class="timeline">
+        <div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="Color of the Year timeline"
+             aria-valuemin="2000" aria-valuemax="2027" aria-orientation="horizontal">
+          <div id="ticks" aria-hidden="true"></div>
+          <div class="playhead" id="playhead" aria-hidden="true"></div>
+        </div>
+        <div class="ends"><button class="end" id="endA" type="button" aria-pressed="false">2000</button><button class="end" id="endB" type="button" aria-pressed="false">2027</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="sr-only" aria-live="polite" id="live"></div>
+
+<script>
+(() => {
+'use strict';
+
+const DATA = [
+  [2000, [['Cerulean', '15-4020', '#9BB7D4']]],
+  [2001, [['Fuchsia Rose', '17-2031', '#C74375']]],
+  [2002, [['True Red', '19-1664', '#BF1932']]],
+  [2003, [['Aqua Sky', '14-4811', '#7BC4C4']]],
+  [2004, [['Tigerlily', '17-1456', '#E2583E']]],
+  [2005, [['Blue Turquoise', '15-5217', '#53B0AE']]],
+  [2006, [['Sand Dollar', '13-1106', '#DECDBE']]],
+  [2007, [['Chili Pepper', '19-1557', '#9B1B30']]],
+  [2008, [['Blue Iris', '18-3943', '#5A5B9F']]],
+  [2009, [['Mimosa', '14-0848', '#F0C05A']]],
+  [2010, [['Turquoise', '15-5519', '#45B5AA']]],
+  [2011, [['Honeysuckle', '18-2120', '#D94F70']]],
+  [2012, [['Tangerine Tango', '17-1463', '#DD4124']]],
+  [2013, [['Emerald', '17-5641', '#009473']]],
+  [2014, [['Radiant Orchid', '18-3224', '#B163A3']]],
+  [2015, [['Marsala', '18-1438', '#955251']]],
+  [2016, [['Rose Quartz', '13-1520', '#F7CAC9'], ['Serenity', '15-3919', '#92A8D1']]],
+  [2017, [['Greenery', '15-0343', '#88B04B']]],
+  [2018, [['Ultra Violet', '18-3838', '#5F4B8B']]],
+  [2019, [['Living Coral', '16-1546', '#FF6F61']]],
+  [2020, [['Classic Blue', '19-4052', '#0F4C81']]],
+  [2021, [['Ultimate Gray', '17-5104', '#939597'], ['Illuminating', '13-0647', '#F5DF4D']]],
+  [2022, [['Very Peri', '17-3938', '#6667AB']]],
+  [2023, [['Viva Magenta', '18-1750', '#BB2649']]],
+  [2024, [['Peach Fuzz', '13-1023', '#FFBE98']]],
+  [2025, [['Mocha Mousse', '17-1230', '#A47864']]],
+  [2026, [['Cloud Dancer', '11-4201', '#F0EEE9']]],
+  [2027, [['Aqua Splash', '14-4812', '#85CED1']]],
+].map(([year, colors]) => ({
+  year,
+  colors: colors.map(([name, code, hex]) => {
+    const n = parseInt(hex.slice(1), 16);
+    const lin = [n >> 16 & 255, n >> 8 & 255, n & 255].map(c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    return { name, code, hex, lum: .2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2] };
+  }),
+}));
+const LAST = DATA.length - 1;
+const names = d => d.colors.map(c => c.name).join(' & ');
+const label = d => `${d.year}, ${d.colors.map(c => `${c.name}, PANTONE ${c.code} TCX`).join(' and ')}`;
+
+const $ = id => document.getElementById(id);
+const clamp = v => Math.max(0, Math.min(LAST, v));
+function rng(a) {
+  return () => {
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const root = document.documentElement.style;
+
+/* ---------- swatch outline: pinked sides, slightly uneven hand-cut bottom ---------- */
+{
+  const W = 273, H = 302, TEETH = 18, D = 5.6, R = rng(19);
+  const pt = ([x, y]) => `${(x / W * 100).toFixed(2)}% ${(y / H * 100).toFixed(2)}%`;
+  const yEnd = H - 5;
+  const zig = (x0, dir, down) => {
+    const out = [];
+    for (let k = 0; k <= TEETH; k++) {
+      const i = down ? k : TEETH - k, y = yEnd * i / TEETH;
+      out.push([x0 + (R() - .5) * .2, y]);
+      if (k < TEETH) out.push([x0 + dir * (D + (R() - .5) * .5), y + (down ? 1 : -1) * yEnd / TEETH / 2]);
+    }
+    return out;
+  };
+  // gentle slope plus small irregular wobble, like scissors on cloth
+  const SEG = 16, bottom = [];
+  for (let k = 0; k <= SEG; k++) {
+    const x = W - W * k / SEG;
+    bottom.push([x, Math.min(H, H - 1.2 - 2 * (x / W) + (R() - .5) * 2.4)]);
+  }
+  const right = zig(W, -1, true);
+  const half = W * .5;
+  const a = [...right, ...bottom, ...zig(0, 1, false)];
+  const yAt = x => { for (let i = 1; i < bottom.length; i++) if (bottom[i][0] <= x) { const [x0, y0] = bottom[i - 1], [x1, y1] = bottom[i]; return y0 + (y1 - y0) * (x0 - x) / (x0 - x1); } return H; };
+  const b = [...right, ...bottom.filter(([x]) => x > half + 2), [half, yAt(half)], ...zig(half, 1, false)];
+  root.setProperty('--pink-a', `polygon(${a.map(pt).join(',')})`);
+  root.setProperty('--pink-b', `polygon(${b.map(pt).join(',')})`);
+}
+
+/* ---------- card outline: die-cut stock, never a ruler-straight line ----------
+   Units are px on a 300px-wide card; everything is emitted as % so it scales. */
+{
+  const CW = 300, CH = CW * 1591 / 1200, R = rng(5), TAU = Math.PI * 2, STEP = 7;
+  const C = [[0, 0], [CW, 0], [CW, CH], [0, CH]];
+  const rad = C.map(() => .6 + R() * 1.8);                 // each corner a little different
+  const sides = C.map((c, i) => {
+    const e = C[(i + 1) % 4], len = Math.hypot(e[0] - c[0], e[1] - c[1]);
+    const d = [(e[0] - c[0]) / len, (e[1] - c[1]) / len], n = [-d[1], d[0]];
+    const f1 = 1 + R() * 1.5, f2 = 4 + R() * 5, p1 = R() * TAU, p2 = R() * TAU, tilt = (R() - .5) * .9;
+    const N = Math.ceil(len / STEP);
+    // slow drift + a slight tilt + fine fibre noise, pinned to zero at the corners
+    const off = Array.from({ length: N + 1 }, (_, k) => {
+      const s = k / N;
+      return Math.sin(Math.PI * s) * (.4 * Math.sin(f1 * s * TAU + p1) + .16 * Math.sin(f2 * s * TAU + p2) + tilt * (s - .5) + (R() - .5) * .22);
+    });
+    return { c, d, n, len, N, off };
+  });
+  const pct = ([x, y]) => `${(x / CW * 100).toFixed(3)}% ${(y / CH * 100).toFixed(3)}%`;
+  const outline = inset => {
+    const b = inset + .8, pts = [];
+    sides.forEach((s, i) => {
+      const prev = sides[(i + 3) % 4], r = rad[i], r2 = rad[(i + 1) % 4];
+      const cx = s.c[0] + (prev.n[0] + s.n[0]) * (b + r), cy = s.c[1] + (prev.n[1] + s.n[1]) * (b + r);
+      for (let a = 0; a <= 4; a++) {
+        const t = a / 4 * Math.PI / 2, ux = prev.n[0] * Math.cos(t) + s.n[0] * Math.sin(t), uy = prev.n[1] * Math.cos(t) + s.n[1] * Math.sin(t);
+        pts.push([cx - ux * r, cy - uy * r]);
+      }
+      for (let k = 1; k < s.N; k++) {
+        const t = k / s.N * s.len;
+        if (t <= b + r || t >= s.len - b - r2) continue;
+        const o = b + s.off[k];
+        pts.push([s.c[0] + s.d[0] * t + s.n[0] * o, s.c[1] + s.d[1] * t + s.n[1] * o]);
+      }
+    });
+    return `polygon(${pts.map(pct).join(',')})`;
+  };
+  root.setProperty('--cut', outline(0));
+  root.setProperty('--cut-in', outline(.75));
+  // the fold flap's free edge is cut by hand too
+  const FH = CH * .2674, fl = ['0% 0%', '100% 0%'];
+  for (let k = 0; k <= 24; k++) {
+    const s = k / 24, y = FH - .35 - (.22 * Math.sin(s * 9.1 + 1.3) + .12 * Math.sin(s * 23 + .4) + (s - .5) * .35);
+    fl.push(`${((1 - s) * 100).toFixed(2)}% ${(y / FH * 100).toFixed(3)}%`);
+  }
+  root.setProperty('--flap-cut', `polygon(${fl.join(',')})`);
+}
+
+/* ---------- procedural cotton weave + paper grain (generated once) ---------- */
+const DPR = Math.min(2, devicePixelRatio || 1);
+const toURL = c => new Promise(r => c.toBlob(b => r(URL.createObjectURL(b))));
+function alphaMaps(S, fill) {
+  const dark = new ImageData(S, S), lite = new ImageData(S, S), dd = dark.data, ld = lite.data;
+  fill((o, val, kd, kl) => {
+    if (val < 0) dd[o + 3] = Math.min(255, -val * kd);
+    else { ld[o] = ld[o + 1] = ld[o + 2] = 255; ld[o + 3] = Math.min(255, val * kl); }
+  });
+  return Promise.all([dark, lite].map(img => {
+    const c = document.createElement('canvas');
+    c.width = c.height = S;
+    c.getContext('2d').putImageData(img, 0, 0);
+    return toURL(c);
+  }));
+}
+async function buildWeave() {
+  const S = Math.round(200 * DPR), R = rng(2027), TAU = Math.PI * 2;
+  let T = Math.round(200 / 1.75); T += T & 1;
+  const spacing = () => {
+    const w = Array.from({ length: T }, () => .72 + R() * .56), total = w.reduce((a, b) => a + b);
+    const idx = new Uint16Array(S), pos = new Float32Array(S);
+    for (let x = 0, t = 0, edge = 0, next = w[0] / total * S; x < S; x++) {
+      while (x + .5 > next && t < T - 1) { edge = next; next += w[++t] / total * S; }
+      idx[x] = t; pos[x] = Math.abs((x + .5 - edge) / (next - edge) - .5) * 2;
+    }
+    return [idx, pos];
+  };
+  const [ci, cu] = spacing(), [rj, rv] = spacing();
+  const wid = () => Float32Array.from({ length: T }, () => .82 + R() * .16);
+  const tone = a => Float32Array.from({ length: T }, () => (R() - .5) * a);
+  const warpW = wid(), weftW = wid(), warpB = tone(.06), weftB = tone(.1);
+  const slubs = amp => {
+    const out = new Float32Array(T * S);
+    for (let j = 0; j < T; j++) {
+      if (R() > .2) continue;
+      const f = 9 + (R() * 18 | 0), ph = R() * TAU, a = amp * (.15 + R() * .15);
+      for (let x = 0; x < S; x++) out[j * S + x] = a * Math.max(0, Math.sin(f * x / S * TAU + ph)) ** 10;
+    }
+    return out;
+  };
+  const sWeft = slubs(1), sWarp = slubs(.4);
+  const H = new Float32Array(S * S);
+  let sum = 0;
+  for (let y = 0; y < S; y++) {
+    const j = rj[y], dv = rv[y];
+    for (let x = 0; x < S; x++) {
+      const i = ci[x], du = cu[x], ww = warpW[i], fw = weftW[j];
+      const warp = c => warpB[i] + sWarp[i * S + y] + c, weft = c => weftB[j] + sWeft[j * S + x] + c;
+      let h;
+      if (((i + j) & 1) === 0) h = du < ww ? warp(.55 * Math.sqrt(1 - (du / ww) ** 2)) : dv < fw ? weft(.3 * Math.sqrt(1 - (dv / fw) ** 2) - .05) : -.12;
+      else h = dv < fw ? weft(.55 * Math.sqrt(1 - (dv / fw) ** 2)) : du < ww ? warp(.3 * Math.sqrt(1 - (du / ww) ** 2) - .05) : -.12;
+      h += (R() - .5) * .42;
+      H[y * S + x] = h; sum += h;
+    }
+  }
+  const mean = sum / H.length;
+  const [d, l] = await alphaMaps(S, put => {
+    for (let y = 0; y < S; y++) {
+      const ym = (y + S - 1) % S * S, yp = (y + 1) % S * S, yr = y * S;
+      for (let x = 0; x < S; x++) {
+        const xm = (x + S - 1) % S, xp = (x + 1) % S;
+        const relief = H[ym + xm] - H[yp + xp] + .5 * (H[yr + xm] - H[yr + xp]);
+        put((yr + x) * 4, (H[yr + x] - mean) * .5 + relief * .22, 300, 165);
+      }
+    }
+  });
+  root.setProperty('--weave-d', `url(${d})`);
+  root.setProperty('--weave-l', `url(${l})`);
+}
+async function buildGrain() {
+  const S = Math.round(140 * DPR), R = rng(7);
+  const n = Float32Array.from({ length: S * S }, () => R() - .5);
+  const [d, l] = await alphaMaps(S, put => {
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      put((y * S + x) * 4, (2 * n[y * S + x] + n[y * S + (x + 1) % S] + n[(y + 1) % S * S + x]) / 4, 34, 60);
+    }
+  });
+  root.setProperty('--grain', `url(${l}), url(${d})`);
+}
+
+/* ---------- card faces ---------- */
+const card = $('card'), card3d = $('card3d'), poolCon = $('poolCon'), poolAmb = $('poolAmb');
+const R0 = rng(31);
+const OFFS = DATA.map(() => [R0() * 20, R0() * 20, R0() * 20, R0() * 20]);
+const COL = '<div class="col"><span class="brand">PANTONE<sup>®</sup></span><span class="code"></span><span class="name"></span></div>';
+function makeFace(cls) {
+  const f = document.createElement('div');
+  f.className = 'face ' + cls;
+  f.innerHTML = `<i class="stock"></i><div class="swatch"><i class="lip"></i><i class="fabric"></i><i class="lip b"></i><i class="fabric b"></i></div>` +
+    `<i class="flap-sh"></i><div class="flap"><div class="print">${COL}${COL}</div></div><div class="shade"></div>`;
+  const q = s => f.querySelectorAll(s);
+  Object.assign(f, { cols: q('.col'), codes: q('.code'), names: q('.name'), fabs: q('.fabric'), lipB: f.querySelector('.lip.b'), shade: f.querySelector('.shade'), idx: -1, tone: 0 });
+  return f;
+}
+const front = makeFace('front'), back = makeFace('back');
+card3d.append(back, front);
+
+function paintFace(f, idx) {
+  if (f.idx === idx) return;
+  f.idx = idx;
+  const d = DATA[idx], o = OFFS[idx];
+  f.lipB.hidden = !d.colors[1];
+  for (let i = 0; i < 2; i++) {
+    const c = d.colors[i], el = f.fabs[i];
+    f.cols[i].hidden = el.hidden = !c;
+    if (!c) continue;
+    f.codes[i].textContent = c.code + ' TCX';
+    f.names[i].textContent = c.name;
+    // pale cloth shows dark speckle more, deep cloth shows highlights more
+    el.style.cssText = `--c:${c.hex};--ox:-${o[i * 2].toFixed(2)}em;--oy:-${o[i * 2 + 1].toFixed(2)}em;` +
+      `--td:${(1 - .62 * c.lum ** 1.25).toFixed(3)};--tl:${(.55 + .45 * (1 - c.lum)).toFixed(3)}`;
+  }
+}
+
+/* ---------- timeline ---------- */
+const ruler = $('ruler'), ticksEl = $('ticks'), playhead = $('playhead');
+const capYear = $('capYear'), capName = $('capName'), endA = $('endA'), endB = $('endB');
+const playBtn = $('play'), live = $('live');
+const ticks = DATA.map((_, i) => {
+  const t = document.createElement('div');
+  t.className = 'tick' + (i % 5 === 0 || i === LAST ? ' major' : '');
+  ticksEl.append(t);
+  return t;
+});
+endA.addEventListener('click', () => goTo(0));
+endB.addEventListener('click', () => goTo(LAST));
+
+const reducedQ = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = reducedQ.matches;
+reducedQ.addEventListener('change', e => { reduced = e.matches; });
+
+/* Two springs. The timeline glides across the years; the card makes exactly
+   one half-turn to whatever year the timeline is heading for, however far.
+   Velocity survives retargeting on both, so nothing ever stalls. */
+const SPRING = { k: 170, c: 2 * .9 * Math.sqrt(170), vmax: 60, amax: 600 };
+const FLIP = { k: 150, c: 2 * .8 * Math.sqrt(150), vmax: 1e3, amax: 1e5 };
+const FOLLOW = { k: 650, c: 2 * Math.sqrt(650), vmax: 80, amax: 1e4 };
+let position = 0, velocity = 0, target = 0, drag = null, wheelMode = false;
+let rot = 0, rotV = 0, rotTo = 0, cardIdx = -1;   // rot in half-turns; even = front face
+let playing = false, holdUntil = 0, direction = 1, current = -1, drawnP = NaN, drawnR = NaN;
+let raf = 0, lastTime = 0, wheelTimer = 0, wheelStart = null;
+let trackInset = 12, trackWidth = 396, W = 300;
+
+function integrate(s, x, v, to, dt) {
+  for (let t = dt; t > 1e-6; t -= 1 / 240) {
+    const h = Math.min(t, 1 / 240);
+    const a = Math.max(-s.amax, Math.min(s.amax, s.k * (to - x) - s.c * v));
+    v = Math.max(-s.vmax, Math.min(s.vmax, v + a * h));
+    x += v * h;
+  }
+  return [x, v];
+}
+const faceAt = n => (n & 1) ? back : front;
+/* Turn toward idx with a single half-turn. If the face that will land is still
+   hidden it is simply repainted, so retargeting mid-flip never adds a flip. */
+function flipTo(idx) {
+  cardIdx = idx;
+  const base = Math.round(rot), seen = faceAt(base).idx;
+  if (idx === seen) { rotTo = base; return; }
+  rotTo = base + (idx > seen ? 1 : -1);
+  paintFace(faceAt(rotTo), idx);
+}
+
+function requestFrame() { if (!raf) raf = requestAnimationFrame(frame); }
+function frame(now) {
+  raf = 0;
+  const dt = lastTime ? Math.min(.04, (now - lastTime) / 1000) : 1 / 60;
+  lastTime = now;
+  const cardDrag = drag && drag.el === card;
+  const resting = position === target && velocity === 0 && rot === rotTo && rotV === 0;
+  if (playing && resting) {
+    if (!holdUntil) holdUntil = now + 1500;
+    else if (now >= holdUntil) {
+      if (target + direction > LAST || target + direction < 0) direction = -direction;
+      holdUntil = 0;
+      target += direction;
+    }
+  }
+  if (!cardDrag && Math.round(clamp(target)) !== cardIdx) flipTo(Math.round(clamp(target)));
+  if (reduced) { position = target; velocity = 0; rot = rotTo; rotV = 0; }
+  else {
+    [position, velocity] = integrate(drag || wheelMode ? FOLLOW : SPRING, position, velocity, target, dt);
+    [rot, rotV] = integrate(cardDrag ? FOLLOW : FLIP, rot, rotV, rotTo, dt);
+    if (!drag && Math.abs(target - position) < 3e-4 && Math.abs(velocity) < 3e-3) { position = target; velocity = 0; }
+    if (!drag && Math.abs(rotTo - rot) < 5e-4 && Math.abs(rotV) < 5e-3) { rot = rotTo; rotV = 0; }
+  }
+  render();
+  if (playing || position !== target || velocity || rot !== rotTo || rotV) requestFrame();
+  else { lastTime = 0; settle(); }
+}
+function goTo(value, { wheel = false } = {}) {
+  if (!wheel) cancelWheel();
+  setPlaying(false);
+  wheelMode = wheel;
+  target = clamp(value);
+  requestFrame();
+}
+
+/* key light: upper left, slightly in front */
+const LX = -.38, LZ = .925;
+function setShade(f, d) {
+  // darker as the face turns away, a touch brighter as it faces the light
+  const dark = d < LZ, o = dark ? Math.min(.48, ((LZ - d) / LZ) ** 1.25 * .4) : Math.min(.12, (d - LZ) * 1.6);
+  if (f.tone !== (dark ? 1 : 2)) { f.tone = dark ? 1 : 2; f.shade.style.background = dark ? '#000' : '#fff'; }
+  f.shade.style.opacity = o.toFixed(3);
+}
+function render() {
+  if (rot !== drawnR) {
+    drawnR = rot;
+    const deg = -180 * rot, th = deg * Math.PI / 180, sn = Math.sin(th), cs = Math.cos(th);
+    card3d.style.transform = `rotateX(-4deg) rotateY(${deg.toFixed(3)}deg)`;
+    const dF = sn * LX + cs * LZ;
+    setShade(front, dF);
+    setShade(back, -dF);
+    const cw = Math.max(.15, Math.abs(cs));
+    poolCon.style.transform = `scaleX(${cw.toFixed(4)})`;
+    poolCon.style.opacity = (.55 + .45 * cw).toFixed(3);
+    poolAmb.style.transform = `scaleX(${(.5 + .5 * cw).toFixed(4)})`;
+  }
+  if (position !== drawnP) {
+    drawnP = position;
+    const markerX = trackInset + clamp(position) / LAST * trackWidth;
+    playhead.style.transform = `translateX(${(markerX - 1).toFixed(2)}px)`;
+    for (let i = 0; i < ticks.length; i++) {
+      const x = trackInset + i / LAST * trackWidth, dist = (x - markerX) / (trackWidth / LAST * 1.6);
+      const prox = Math.exp(-.5 * dist * dist), t = ticks[i].style;
+      t.transform = `translateX(${(x - .75).toFixed(2)}px) scaleY(${((8 + prox * 28) / 36).toFixed(4)})`;
+      t.opacity = (.45 + prox * .45).toFixed(3);
+    }
+  }
+  if (cardIdx !== current) {
+    current = cardIdx;
+    const d = DATA[current];
+    capYear.textContent = d.year;
+    capName.textContent = names(d);
+    endA.setAttribute('aria-pressed', String(current === 0));
+    endB.setAttribute('aria-pressed', String(current === LAST));
+    ruler.setAttribute('aria-valuenow', d.year);
+    ruler.setAttribute('aria-valuetext', label(d));
+    card.setAttribute('aria-label', 'Swatch card: ' + label(d));
+  }
+}
+function settle() {
+  wheelMode = false;
+  if (playing || target !== Math.round(target)) return;
+  const d = DATA[target];
+  live.textContent = label(d);
+  try { history.replaceState(null, '', '#' + d.year); } catch (_) {}
+}
+
+function setPlaying(on) {
+  if (on === playing) return;
+  playing = on;
+  holdUntil = 0;
+  playBtn.setAttribute('aria-pressed', String(on));
+  playBtn.setAttribute('aria-label', on ? 'Pause the timeline' : 'Play through the timeline from 2000 to 2027');
+  if (on) { cancelWheel(); target = Math.round(target); requestFrame(); }
+}
+playBtn.addEventListener('click', () => setPlaying(!playing));
+function cancelWheel() { clearTimeout(wheelTimer); wheelTimer = 0; wheelStart = null; }
+
+/* pointer: the ruler scrubs absolutely, the card flips relative to its width */
+function pointerDown(e) {
+  if (e.button !== 0 || !e.isPrimary) return;
+  setPlaying(false);
+  cancelWheel();
+  const el = e.currentTarget;
+  const startPosition = el === ruler ? (e.clientX - ruler.getBoundingClientRect().left - trackInset) / trackWidth * LAST : position;
+  drag = { id: e.pointerId, el, startX: e.clientX, startY: e.clientY, startPosition,
+    lastX: e.clientX, lastTime: performance.now(), velocity: 0, moved: false,
+    axis: e.pointerType === 'touch' ? null : 'x' };
+  if (el === card) { drag.base = Math.round(rot); drag.seen = faceAt(drag.base).idx; }
+  el.setPointerCapture(e.pointerId);
+  el.classList.add('dragging');
+  if (el === ruler && e.pointerType !== 'touch') {
+    ruler.setAttribute('data-pointer-focus', '');
+    ruler.focus({ preventScroll: true });
+    target = clamp(startPosition);
+    requestFrame();
+  }
+}
+function pointerMove(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+  if (drag.axis === null && Math.hypot(dx, dy) > 5) drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+  if (drag.axis !== 'x') return;
+  if (Math.abs(dx) > 3) drag.moved = true;
+  if (!drag.moved) return;
+  const now = performance.now();
+  drag.velocity += ((e.clientX - drag.lastX) / Math.max(8, now - drag.lastTime) - drag.velocity) * .45;
+  drag.lastX = e.clientX; drag.lastTime = now;
+  if (drag.el === ruler) target = clamp(drag.startPosition + dx / trackWidth * LAST);
+  else {
+    // the finger turns the card; never more than one half-turn, rubbery past the ends
+    let p = -dx / (W * .9);
+    const nb = drag.seen + Math.sign(p);
+    if (nb < 0 || nb > LAST) p *= .12;
+    else if (p) paintFace(faceAt(drag.base + 1), nb);
+    p = Math.max(-1, Math.min(1, p));
+    rotTo = drag.base + p;
+    target = clamp(drag.seen + p);
+  }
+  requestFrame();
+}
+function endDrag(e, canceled) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const st = drag;
+  drag = null;
+  st.el.classList.remove('dragging');
+  if (st.el === card && (canceled || st.axis === 'y' || st.moved)) {
+    const fling = st.moved && !canceled && st.axis !== 'y' ? rotTo - st.base - (performance.now() - st.lastTime < 100 ? st.velocity * 90 / (W * .9) : 0) : 0;
+    const dir = Math.abs(fling) > .5 ? Math.sign(fling) : 0, idx = st.seen + dir;
+    const ok = dir && idx >= 0 && idx <= LAST;
+    rotTo = st.base + (ok ? dir : 0);
+    cardIdx = ok ? idx : st.seen;
+    goTo(cardIdx);
+    return;
+  }
+  if (canceled || st.axis === 'y') { goTo(Math.round(target)); return; }
+  if (st.moved) {
+    goTo(Math.round(clamp(target)));
+  } else if (st.el === ruler) {
+    goTo(Math.round(clamp(st.startPosition)));
+  } else {
+    const n = Math.round(target) + (e.shiftKey ? -1 : 1);
+    goTo(n > LAST ? 0 : n < 0 ? LAST : n);
+  }
+}
+for (const el of [ruler, card]) {
+  el.addEventListener('pointerdown', pointerDown);
+  el.addEventListener('pointermove', pointerMove);
+  el.addEventListener('pointerup', e => endDrag(e, false));
+  el.addEventListener('pointercancel', e => endDrag(e, true));
+  el.addEventListener('wheel', e => {
+    if (e.ctrlKey || e.metaKey || drag) return;
+    const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    const delta = raw * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    if (!delta || (target <= 0 && delta < 0) || (target >= LAST && delta > 0)) return;
+    e.preventDefault();
+    if (wheelStart === null) wheelStart = target;
+    goTo(target + delta / 240, { wheel: true });
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => {
+      const start = Math.round(wheelStart), travel = target - wheelStart;
+      let end = Math.round(target);
+      if (end === start && Math.abs(travel) > .02) end = start + Math.sign(travel);
+      cancelWheel();
+      goTo(end);
+    }, 160);
+  }, { passive: false });
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Tab') ruler.removeAttribute('data-pointer-focus');
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  const horizontal = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+  if (!horizontal && e.target !== ruler && e.target !== document.body) return;
+  let next;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = Math.round(target) + 1;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = Math.round(target) - 1;
+  if (e.key === 'Home') next = 0;
+  if (e.key === 'End') next = LAST;
+  if (next !== undefined) { e.preventDefault(); goTo(next); }
+  if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+});
+
+function resize() {
+  const rw = ruler.getBoundingClientRect().width;
+  trackInset = 2;
+  trackWidth = rw - trackInset * 2;
+  W = card.getBoundingClientRect().width || 300;
+  card3d.style.setProperty('--t', `${Math.max(1.5, W * .006).toFixed(2)}px`);
+  drawnP = drawnR = NaN;
+  render();
+}
+addEventListener('resize', resize, { passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { setPlaying(false); lastTime = 0; } });
+addEventListener('hashchange', () => {
+  const i = DATA.findIndex(d => '#' + d.year === location.hash);
+  if (i >= 0 && i !== Math.round(target)) goTo(i);
+});
+
+/* boot: open on the linked year, otherwise flip once from 2000 to the newest color */
+const linked = DATA.findIndex(d => '#' + d.year === location.hash);
+const intro = linked < 0 && !reduced;
+position = target = linked >= 0 ? linked : intro ? 0 : LAST;
+paintFace(front, target);
+cardIdx = target;
+resize();
+Promise.all([buildWeave(), buildGrain()]).catch(() => {}).then(() => requestAnimationFrame(() => {
+  $('app').classList.add('ready');
+  if (intro) setTimeout(() => { if (!drag && !playing && target === 0) { target = LAST; requestFrame(); } }, 650);
+}));
+})();
+</script>
+</body>
+</html>
