@@ -1,5 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect x="6.5" y="1.5" width="19" height="29" rx="2.5" fill="#fdfdfb" stroke="#000" stroke-opacity=".14"/>
-  <path d="M7 6.5h18" stroke="#000" stroke-opacity=".1"/>
-  <rect x="9" y="8.5" width="14" height="19.5" rx=".75" fill="#85CED1"/>
+  <defs>
+    <clipPath id="c"><rect x="10" y="3" width="12" height="25" rx="2"/></clipPath>
+    <g id="card">
+      <g clip-path="url(#c)">
+        <rect x="10" y="3" width="12" height="25" fill="currentColor"/>
+        <rect x="10" y="21" width="12" height="7" fill="#fff"/>
+      </g>
+      <rect x="10.4" y="3.4" width="11.2" height="24.2" rx="1.7" fill="none" stroke="#000" stroke-opacity=".2" stroke-width=".8"/>
+    </g>
+  </defs>
+  <use href="#card" color="#BB2649" transform="rotate(-24 16 29)"/>
+  <use href="#card" color="#FFBE98"/>
+  <use href="#card" color="#85CED1" transform="rotate(24 16 29)"/>
 </svg>
